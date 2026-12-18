@@ -26,7 +26,7 @@
 | # | Decisione | Proposta |
 |---|---|---|
 | D1 | **Versione Harmony-NG** | **Deciso 2026-12-18:** si installa dal branch di default (`main`) del fork `rylos/harmony-ng` (`~/dev/harmony-ng`), allineato a `upstream/main` (`iranl/harmony-ng`) al momento dell'installazione: Marco vuole partecipare allo sviluppo. Leggere prima le issue aperte (#681 soft brick, #586 Wi-Fi 32 MB). |
-| D2 | **Telecomando** | **Deciso 2026-12-18:** prima Hub con remoto stock, poi (Fase 4) anche il remoto passa al firmware Harmony-NG. |
+| D2 | **Telecomando** | **Deciso 2026-12-18, rivisto lo stesso giorno:** il telecomando touchscreen (probabile Harmony Elite: ha i tasti Home Control) con il firmware stock **non funziona** con un Hub Harmony-NG: serve il rooting USB e `remote_ui` (`harmony-ng/docs/REMOTE.md`, tabella dei modelli). La Fase 4 è quindi **obbligatoria** e va fatta nella stessa finestra della Fase 2 (fino ad allora si comanda solo dalle app). Con il firmware NG lasciare spento "Physical Nav", altrimenti rocker e Home Control muovono lo schermo invece di arrivare all'Hub. |
 | D3 | **App / HA** | **Deciso 2026-12-18:** backend Harmony-NG (:8089) in `harmony-core`, per app Linux (GUI/CLI) e APK; branch `feat/harmony-ng` di `harmony-remote`. HA: `ha-harmony-ng` o shim :8088 in transito. |
 | D4 | **Backup** | **Deciso 2026-12-18:** `~/.local/state/harmony-ng/backups/` + copia su NAS `~/backup/harmony-ng/` (home Marco), con `MANIFEST.tsv` sha256. |
 
@@ -83,7 +83,7 @@ Tutto read-only fino a quando non parte il root tool (che fa da sé i backup raw
    - `Ascolta musica` — Shield + TV HDMI 2 + Onkyo Game;
    - `Condizionatore` — Samsung AC IR;
    - `TV Factory Menu` — comandi IR diretti.
-5. **Telecomando stock**: verifica pairing RF (slot 1), mappe attività/device migrate, tasti schermo, tasti tenuti. Le funzioni number pad/gesture potrebbero richiedere firmware remoto nuovo (Fase 4).
+5. **Telecomando**: col firmware stock non comanda un Hub Harmony-NG → Fase 4 subito dopo. Poi verifica pairing RF (slot 1), mappe attività/device migrate, tasti schermo, tasti tenuti, **Home Control 1–4 e +/−** (oggi la migrazione li scarta: PR in preparazione).
 - [ ] Gate: tutte le 4 attività partono e si fermano correttamente, i 5 device rispondono, il remoto comanda le attività; nessuna perdita di config rispetto al censimento.
 
 ### Fase 3 — `harmony-remote` (APK Android, desktop, CLI) e integrazioni (in parallelo, prima del cutover)
@@ -103,7 +103,7 @@ Tutto read-only fino a quando non parte il root tool (che fa da sé i backup raw
 5. **Contorno**: `harmony.py` (se ancora usato da script/alias), scorciatoia Hyprland `Super+\`, docs e wiki.
 - [ ] Gate: APK e desktop comandano l'Hub su Harmony-NG (attività, tasti, stato, Onkyo live), HA controlla le attività.
 
-### Fase 4 — Telecomando con schermo (opzionale, dopo il cutover)
+### Fase 4 — Telecomando con schermo (obbligatoria, stessa finestra della Fase 2)
 
 - Backup del remoto stock (`remote/setup_remote.py` / `backup`).
 - Flashing firmware Harmony-NG del remoto (`remote/deploy_remote.py`, sperimentale, con batteria carica e watchdog): framebuffer UI, number pad, gesture, temi, battery optimization.
@@ -115,6 +115,15 @@ Tutto read-only fino a quando non parte il root tool (che fa da sé i backup raw
 - Finestra di manutenzione (sala inutilizzata), freeze delle modifiche config.
 - **Rollback Hub**: `python3 tools/rollback_kernel6.py 192.168.1.101 backups/<hub>-<data>` (richiede il backup raw della Fase 1); `restore_stock.py` per la config stock; emergency boot dopo 5 boot falliti; factory reset hardware (tiene il 6.18); console seriale (UART) per kernel rotto; in ultima istanza programmatore SPI.
 - Post-cutover: spegnere shim legacy se acceso, rimuovere file/script stock non più usati, aggiornare `firmware.md`, wiki e memoria progetto, annotare versione Harmony-NG e backup nel manifest.
+
+## 3b. Requisiti di Marco e PR upstream necessarie (2026-12-18)
+
+Devono funzionare dopo la migrazione (analisi completa: candidati PR, in preparazione):
+- **Home Control 1–4, +/−** del telecomando: firmware remoto NG e hub_rf li conoscono già (`Ha1`–`Ha4`, rocker); manca l'alias in `migrate_hub_configs.py` → PR piccola.
+- **Dispositivi multi-trasporto, anche misti** (IR+BT come la TV Samsung transport 33, IR+rete, …): convertirli in device *Combined* invece di "solo IR" (issue upstream #51 chiusa prima che esistesse Combined); bug collegato in `sanitize_devices_json` che perde i campi Combined/macro → PR media.
+- **Ingressi a più comandi** (Onkyo FM/AM, TV via menu Source): ingressi-macro; serve prima che l'orchestratore espanda le macro nei passi dell'attività, discussione col maintainer (#452, #735) → serie di PR.
+- **Aiuto** con stato atteso per dispositivo e correzione singola (roadmap 3.8, progetto già approvato in `ACTIVITY_FSM_DESIGN.md` §10).
+- Da fare **prima** della Fase 2 o rieseguire la migrazione dopo il merge (`migrate_hub_configs.py` sui file del backup).
 
 ## 4. Rischi e mitigazioni
 
