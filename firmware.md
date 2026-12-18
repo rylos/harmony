@@ -104,6 +104,7 @@ Struttura: `.hfw2` (ZIP) → `ota-update.EzHex` (ZIP) → `sdigest`, `digest`, `
 - **Bootloader:** riscrivibile in teoria (`mtd:u-boot`, 64 KiB), ma **sconsigliato**: UART TX-only, nessun recovery USB se il bootloader è rotto; servono JTAG/programmatore SPI.
 - **Via a basso rischio:** root + overlay copy-up (file stock shadowati in `mtd:data`) o rootfs custom con kernel/HAL stock.
 - **Firmware davvero open:** richiede rootfs from-scratch (BusyBox + HAL stock + moduli) o kernel/initramfs custom con BSP AR9331 e driver CC2544/IR/LED/BT (rischio brick).
+- **Progetti esistenti (2026-12-18):** **Melodious** (`schlambos/harmony-hub-control`, servizio sopra il firmware stock: cloud bloccato, IR learning, HA/MQTT) e **Harmony-NG** (`iranl/harmony-ng`, MIT: sostituisce kernel/rootfs con Linux 6.18 e driver propri, plugin, firmware remoto). Piano di migrazione dell'Hub "Sala" a Harmony-NG: [`firmware/MIGRATION_HARMONY_NG.md`](firmware/MIGRATION_HARMONY_NG.md).
 
 ---
 
