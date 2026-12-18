@@ -6,6 +6,7 @@
 > Riferimenti Harmony-NG: `docs/FIRST_INSTALL_HUB.md`, `docs/OFFLINE_UNBRICK_AND_ROOT_GUIDE.md`,
 > `docs/ROADMAP.md`, `docs/API.md`, `tools/migrate_hub_configs.py`.
 > Cloni di studio: `/tmp/hng` (clone del 2026-12-18), note nostre in `firmware/work/iranl_harmony-ng.md`.
+> Fork plugin: `/home/marco/dev/harmony-ng-plugins` (`rylos/harmony-ng-plugins`, branch `feat/onkyo-eiscp`, PR #49 su `Harmony-NG/harmony-ng-plugins`).
 
 ## 1. Stato attuale (verificato 2026-12-18, read-only)
 
@@ -74,7 +75,7 @@ Tutto read-only fino a quando non parte il root tool (che fa da sé i backup raw
    python3 tools/migrate_hub_configs.py --src stock/resources --dest migrated
    ```
    Aree note da controllare: ingressi Samsung multi-comando (`TV` = Exit,Exit,InputTv → tenuto solo l'ultimo), ingressi via menu Source (non migrati), long/double press non importati, comandi del secondo trasporto (TV Samsung transport 33 IR+BT), **Bluetooth (Shield) da riaccoppiare** (stack BT nuovo), ID dispositivo accorciati a 4 byte per l'RF.
-4. **Ricostruzione manuale** delle lacune: riaccoppiare lo Shield via Bluetooth in Harmony-NG; verificare Onkyo/IR repeats e porte blaster; aggiungere a mano ingressi/passi mancanti; controllo di ciascuna attività e device:
+4. **Ricostruzione manuale** delle lacune: riaccoppiare lo Shield via Bluetooth in Harmony-NG; verificare Onkyo/IR repeats e porte blaster (in alternativa/complemento il plugin `onkyo-eiscp` di PR #49 controlla l'Onkyo via eISCP e riporta lo stato live come device plugin); aggiungere a mano ingressi/passi mancanti; controllo di ciascuna attività e device:
    - `Guarda TV` — Samsung TV + Onkyo;
    - `Shield` — Samsung TV + Shield (BT) + Onkyo;
    - `Ascolta musica` — Shield + TV HDMI 2 + Onkyo Game;
@@ -92,7 +93,7 @@ Tutto read-only fino a quando non parte il root tool (che fa da sé i backup raw
    - tasti: `POST /api/ir-send` con `press`/`hold`/`release` (o `wait`), `/api/activity-key` per slot/attività;
    - stato live: WebSocket `/ws` (snapshot + eventi `activity`, `device_state`, `device_command`, `sleep_timer`), `/api/device-state`;
    - preferiti: `/api/favorites`; Help/Fix-it: `/api/activity/help`; IR raw/capture se serve (`/api/ir-raw`, `/api/capture`).
-2. **Funzioni nostre da preservare**: stato live Onkyo via eISCP (indipendente dall'Hub), Fix-it/Aiuto, sleep timer, gesture touchpad, widget/notifiche Android, desktop GUI, `harmony` CLI, mock-hub (aggiungere fixture Harmony-NG).
+2. **Funzioni nostre da preservare**: stato live Onkyo via eISCP (indipendente dall'Hub; su Harmony-NG il plugin `onkyo-eiscp` lo riporta anche come `device_state` dell'Hub via WebSocket `/ws`), Fix-it/Aiuto, sleep timer, gesture touchpad, widget/notifiche Android, desktop GUI, `harmony` CLI, mock-hub (aggiungere fixture Harmony-NG).
 3. **Build**: APK Android firmato (`gradle assembleRelease`) + desktop; test con Hub su Harmony-NG e test offline con fixture/mock.
 4. **Home Assistant**: sostituire l'integrazione core Harmony con `ha-harmony-ng` (HACS, WebSocket :8089) oppure, solo in transito, tenere lo shim legacy :8088. Riesportare entità/automazioni che usano `Remote.sala`; verificare anche integrazione `onkyo` (resta).
 5. **Contorno**: `harmony.py` (se ancora usato da script/alias), scorciatoia Hyprland `Super+\`, docs e wiki.
