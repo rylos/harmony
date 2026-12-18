@@ -251,6 +251,8 @@ Sul device reale il file in `mtd:mfg` contiene la coppia **univoca** dell'unità
 ### 5.1 Il servizio è in LuaQ (bytecode, non sorgente)
 Il cuore è `/opt/luaworks/` (framework "luaworks", Lua 5.1 + VM custom). I file `.lua` sono **bytecode LuaQ** (header `LuaQ`), non sorgente: nomi di funzioni, moduli e stringhe sono intatti e leggibili con `strings`, ma non si decompilano con i tool Lua standard. La tabella dei comandi e i messaggi sono comunque ricostruibili con affidabilità.
 
+**Aggiornamento 2026-12-18:** si decompilano con `unluac` dopo aver azzerato il byte 11 dell'header `LuaQ` (vale 4 e unluac lo rifiuta). Così si sono decompilati tutti i 170 file. Gli usi (codici IR personalizzati, `proxy.resource`) sono in `~/dev/harmony-remote/docs/PROTOCOL.md` §5b e `docs/MELODIOUS.md`.
+
 Task principali in `/opt/luaworks/tasks/`:
 - **connectserver/** — server locale (8088/5222) e cloud:
   - `apihandler/`: `deviceinfo`, `discoveryinfo`, `jsonfiletransfer`, `pair`, `unpair`, `ping`, `powerstate`, `resync`, `rf`, `ssdp`, `statedigest`, `sysinfo`, `system`
