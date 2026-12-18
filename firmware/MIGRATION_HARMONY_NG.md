@@ -88,6 +88,8 @@ Tutto read-only fino a quando non parte il root tool (che fa da sé i backup raw
 
 ### Fase 3 — `harmony-remote` (APK Android, desktop, CLI) e integrazioni (in parallelo, prima del cutover)
 
+> **Stato 2026-12-18:** backend Harmony-NG in `harmony-core` sul branch `feat/harmony-ng` di harmony-remote (commit a1e26a0, non ancora unito né pushato). `HubClient` passa da solo a NG (remoteId `ng`, o Hub trovato su :8089 al primo `connect`) e traduce config (inventario + attività + mappa slot 1), stato, tasti/hold, sleep timer, Aiuto e canali nel modello Logitech: GUI, CLI e APK senza cambiare l'FFI. `harmony mock-ng` simula l'Hub NG con la nostra config migrata (`testdata/ng`). Provato su mock: CLI, GUI desktop (Xvfb), APK debug su emulatore; Hub stock invariato (status ~70 ms). Dettagli e differenze: `harmony-remote/docs/HARMONY_NG.md`. Restano: discovery mDNS, token admin dall'app, `device_state`/`activity-keys`, Home Assistant (punto 4), prova sull'Hub vero dopo la Fase 2.
+
 1. **Backend Harmony-NG in `harmony-core`** (feature-detect, si tiene anche il backend stock :8088):
    - discovery mDNS `_harmony-ng._tcp` (+ fallback IP/porta 8089); `GET /health`, `GET /api/status` (versione, capability, auth);
    - `GET /api/inventory`, `/api/devices`, `/api/device-commands?deviceId=`, `/api/activities`, `GET /api/activity`;
