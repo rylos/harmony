@@ -25,24 +25,26 @@
 
 | # | Decisione | Proposta |
 |---|---|---|
-| D1 | **Versione Harmony-NG**: v4.0.0 pre-final (pre-release, 01/12) oppure attendere la 4.0.0 finale su `main` | Partire con v4.0.0/Linux 6.18 (unico modo per avere il "cambio firmware" vero), preferendo la release più recente al momento del via; evitare un pin su commit non rilasciato. Leggere prima le issue aperte (#681 soft brick, #586 Wi-Fi 32 MB). |
-| D2 | **Telecomando**: tenere il firmware stock del remoto o passare anche quello a Harmony-NG | Fase 4 separata e opzionale. Prima Hub + remoto stock (le mappe `16417` vengono migrate); poi decidere se riflashare il remoto per number pad/gesture/temi. |
-| D3 | **App / HA durante e dopo**: aggiornare `harmony-remote` all'API nativa :8089; shim legacy su :8088 | Aggiornare `harmony-core` e l'APK in parallelo (Fase 3). In transito, se serve, accendere lo shim Logitech :8088 (default off). HA: passare a `ha-harmony-ng` (HACS) oppure shim temporaneo. |
-| D4 | **Dove tenere i backup** | Copia locale in `~/.local/state/harmony-ng/backups/` (default Harmony-NG) + copia su NAS; checksum e verifica apertura archivio prima di ogni scrittura. |
+| D1 | **Versione Harmony-NG** | **Deciso 2026-12-18:** si installa dal branch di default (`main`) del fork `rylos/harmony-ng` (`~/dev/harmony-ng`), allineato a `upstream/main` (`iranl/harmony-ng`) al momento dell'installazione: Marco vuole partecipare allo sviluppo. Leggere prima le issue aperte (#681 soft brick, #586 Wi-Fi 32 MB). |
+| D2 | **Telecomando** | **Deciso 2026-12-18:** prima Hub con remoto stock, poi (Fase 4) anche il remoto passa al firmware Harmony-NG. |
+| D3 | **App / HA** | **Deciso 2026-12-18:** backend Harmony-NG (:8089) in `harmony-core`, per app Linux (GUI/CLI) e APK; branch `feat/harmony-ng` di `harmony-remote`. HA: `ha-harmony-ng` o shim :8088 in transito. |
+| D4 | **Backup** | **Deciso 2026-12-18:** `~/.local/state/harmony-ng/backups/` + copia su NAS `~/backup/harmony-ng/` (home Marco), con `MANIFEST.tsv` sha256. |
 
 ## 3. Fasi
 
 ### Fase 0 — Preparazione (nessun cambio sull'Hub)
 
 - [ ] Identificare il modello esatto del telecomando (etichetta/EA: `16417` = touchscreen) e la versione batteria/firmware.
-- [ ] Macchina di installazione: pc-casa con **Python 3.13+** (verificato: 3.14.10), `ssh`/`scp`/`ssh-keygen`, `7z` (per le icone), `libfuse2` se si usa l'AppImage dell'installer.
-- [ ] Regola udev USB per l'Hub (`tools/udev/60-harmony.rules`: `046d:c129|c12b|c132` → `TAG+="uaccess"`): `sudo cp … /etc/udev/rules.d/60-harmony.rules && sudo udevadm control --reload`; ricablare.
-- [ ] Cavo micro-USB **dati** + alimentatore dell'Hub; power adapter originale (mai USB di monitor/PC portatile).
-- [ ] Scaricare release bundle Harmony-NG (`harmony-hub-v<ver>-linux-*.tar.gz`) o clonare `iranl/harmony-ng` in `~/dev/harmony-ng` (fuori dal repo `harmony`).
+- [x] Macchina di installazione: pc-casa con **Python 3.13+** (verificato: 3.14.10), `ssh`/`scp`/`ssh-keygen`, `7z` (per le icone), `libfuse2` se si usa l'AppImage dell'installer.
+- [x] Regola udev USB per l'Hub (`tools/udev/60-harmony.rules`: `046d:c129|c12b|c132` → `TAG+="uaccess"`): `sudo cp … /etc/udev/rules.d/60-harmony.rules && sudo udevadm control --reload`; ricablare.
+- [x] Cavo micro-USB **dati** + alimentatore dell'Hub; power adapter originale (mai USB di monitor/PC portatile).
+- [x] Scaricare release bundle Harmony-NG (`harmony-hub-v<ver>-linux-*.tar.gz`) o clonare `iranl/harmony-ng` in `~/dev/harmony-ng` (fuori dal repo `harmony`).
 - [ ] Scrivere lo **storico config atteso** (device, attività, mappe, ingressi, tasti tenuti/lunghi) per il confronto post-migrazione.
 - [ ] Gate: prerequisiti presenti, versione scelta, modello remoto noto.
 
 ### Fase 1 — Backup completo e verificato (Hub ancora stock)
+
+> **Fatto 2026-12-18 (parte config):** `harmony backup` (harmony-remote, sola lettura) → `~/.local/state/harmony-ng/backups/stock-config-20261218-134321/` (sysinfo, discoveryinfo, provisioninfo, statedigest, config del motore, 11 risorse grezze + decodificate; `InstallerInfo` vuota sull'Hub), più `~/.config/harmony/` e i file di Home Assistant che citano Harmony (`.storage/core.*`: contengono token, permessi 600). Copia sul NAS verificata con `sha256sum -c`. Prova locale di `migrate_hub_configs.py`: 5 device, 4 attività, avvisi in `migrate-dryrun.log`. Restano i backup raw dopo il root (punto 3).
 
 Tutto read-only fino a quando non parte il root tool (che fa da sé i backup raw).
 
