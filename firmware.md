@@ -11,7 +11,7 @@
 | Prodotto | Pimento (Harmony Hub) — SUS product **97**, immagine intended skin 97/106/109 |
 | Unità | skin **106**, `remoteId` **<remoteId>**, `accountId` <accountId>, `unit_id` <unitId>, IP `<hub-ip>` |
 | Firmware | **4.15.600** (build 440906), canale production |
-| Hardware | Atheros **AR9331** MIPS32 BE, 32 MiB RAM, 16 MiB SPI NOR (ST 25P64V6P / Macronix MX25L128), CC2544 RF/IR, CSR8811 BT |
+| Hardware | Atheros **AR9331** MIPS32 BE, **64 MiB RAM** (verificato sull'unità: `connect.sysinfo?get` → `ram_size: 64MB`, 2026-12-18; esistono anche unità Pimento da 32 MiB, le spec generiche ne citano 32), 16 MiB SPI NOR (ST 25P64V6P / Macronix MX25L128), CC2544 RF/IR, CSR8811 BT |
 | Sistema | Linux **2.6.31-g89d565c**, uClibc 0.9.30.1, BusyBox, Yocto/Poky "pimentoblue" |
 | Porte | **8088** HTTP/WS · **5222** XMPP locale · discovery UDP **5224** → TCP client (5446) |
 | UART | `ttyS0 115200`, **TX-only** (nessun input) |

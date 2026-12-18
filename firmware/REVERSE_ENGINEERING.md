@@ -36,7 +36,7 @@
 | Identificativi | `unit_id` <unitId> · `uuid` <uuid> |
 | IP | `<hub-ip>` (DHCP statico) |
 | Firmware | **4.15.600** (build 440906), canale `production` |
-| SoC | **Atheros AR9331** (MIPS32 big-endian, 24Kc), 32 MiB RAM, **16 MiB SPI NOR** |
+| SoC | **Atheros AR9331** (MIPS32 big-endian, 24Kc), **64 MiB RAM** sull'unità di Marco (`connect.sysinfo?get` → `ram_size: "64MB"`, 2026-12-18; le spec generiche del Pimento citano 32 MiB ed esistono unità da 32 MiB), **16 MiB SPI NOR** |
 | Flash | 16 MiB SPI NOR: ST **25P64V6P** / S25FL064P (OpenWrt) oppure Macronix **MX25L128** (wikidevi, revisioni diverse); settori 64 KiB |
 | Radio | AR9331 1×1 2.4 GHz (Wi-Fi) · **TI CC2544** 2.4 GHz (RF/IR) · **CSR8811** Bluetooth · 6 LED IR + 2 jack mini-IR blaster 2,5 mm |
 | Sistema | Linux **2.6.31-g89d565c**, uClibc 0.9.30.1, BusyBox, Yocto/Poky "pimentoblue" |
@@ -706,7 +706,7 @@ I codici `510`, `5504`, `100/200.2` sono gestiti dal trasporto con retry/timeout
 - **Root shell** (catena §9.2) e backup verificati di `mtd:u-boot`, `mtd:kernel`, `mtd:kernel2`, `mtd:mfg`, `/proc/mtd`, `/proc/cmdline`.
 - **Kernel/rootfs compatibili:** il kernel è 2.6.31 AR9331 con patch Logitech (squashfs LZMA, unionfs 2.5.9.2, ramdisk squashfs, initramfs). Un kernel mainline richiederebbe driver per CC2544/IR/LED/BT e la board Pimento; il BSP AR9331 (Qualcomm/Atheros SDK) è la base realistica.
 - **Driver:** `cc2544.ko` è GPL v2 (fonte richiedibile a Logitech); `ath_*` e `umac` sono dual BSD/GPL; la HAL (`/usr/bin/hal`) è **binaria proprietaria** ma dinamica e riutilizzabile in un rootfs custom con le stesse librerie. Per un firmware completamente open andrebbe reimplementata (IR/RF/BT/LED/OTA), lavoro molto maggiore.
-- **Spazio:** root 4 MiB, data 5 MiB, cache 5 MiB, RAM 32 MiB. Un rootfs con HAL + Lua + BusyBox + Dropbear ci sta (stock: 3,75 MiB squashfs); niente comodità tipo Python/Node sul device.
+- **Spazio:** root 4 MiB, data 5 MiB, cache 5 MiB, RAM 64 MiB sull'unità di Marco (32 MiB su alcune unità; verificato con `sysinfo`, 2026-12-18). Un rootfs con HAL + Lua + BusyBox + Dropbear ci sta (stock: 3,75 MiB squashfs); niente comodità tipo Python/Node sul device.
 - **Recovery:** UART TX-only; il recovery USB funziona solo se Linux/HAL è vivo. Per C/D serve un programmatore SPI (o JTAG) e un dump completo della flash.
 - **mfg:** preservare `mtd:mfg` (cert/chiave per-unità) e non riscriverlo. Un firmware custom che perde il cert non può usare il cloud Logitech (per l'uso locale non serve, ma per il provisioning sì).
 
@@ -877,7 +877,7 @@ harmony-fw/
 
 ## 14. Fonti
 - FireEye/Mandiant, "Rooting a Logitech Harmony Hub" (2018) — U-Boot 1.1.4, UART TX-only, certificati ignorati, `/etc/tdeenable`, firmware 4.15.96.
-- OpenWrt oldwiki, "Harmony Ultimate Hub Pimento" — AR9331, 32 MiB RAM, 16 MiB flash ST 25P64V6P, bootlog OEM, U-Boot default environment, CRC.
+- OpenWrt oldwiki, "Harmony Ultimate Hub Pimento" — AR9331, 32 MiB RAM (spec generica; l'unità di Marco ne ha 64, `sysinfo` 2026-12-18), 16 MiB flash ST 25P64V6P, bootlog OEM, U-Boot default environment, CRC.
 - Tenable / CVE-2018-15720/15721/15722/15723 — account XMPP hardcoded, auth bypass XMPP, command injection time/HTTP; fixed in 4.15.206.
 - Wikidevi, "Logitech Harmony Ultimate Hub" — flash Macronix MX25L128, RAM, 6 LED IR, 2 jack mini-IR.
 - Forum FHEM (thread Harmony Hub) — esempio `discoveryinfo` con `hubId=97` (skin) e `remoteId` separato; conferma della semantica del handshake.
